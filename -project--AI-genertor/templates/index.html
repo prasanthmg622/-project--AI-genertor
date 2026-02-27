@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 text-center mb-5">
+        <h1 class="display-3 fw-800 mb-3">AI Project <span class="gradient-text">Generator</span></h1>
+        <p class="lead text-muted">Generate production-ready engineering project ideas for your portfolio in seconds.
+        </p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="glass-card">
+            <h3 class="mb-4"><i class="fas fa-magic me-2 gradient-text"></i>Customize Your Project</h3>
+            <form id="generatorForm">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Domain / Technology</label>
+                        <select class="form-select form-control-premium" id="domain" name="domain">
+                            <option value="IoT">IoT (Internet of Things)</option>
+                            <option value="AI / Machine Learning">AI / Machine Learning</option>
+                            <option value="Robotics / Automation">Robotics / Automation</option>
+                            <option value="Embedded Systems">Embedded Systems</option>
+                            <option value="Web App / Cloud">Web App / Cloud</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Budget (₹ INR)</label>
+                        <select class="form-select form-control-premium" id="budget" name="budget">
+                            <option value="1000">₹1,000 (Low Cost)</option>
+                            <option value="5000">₹5,000 (Mid Range)</option>
+                            <option value="10000">₹10,000 (Detailed)</option>
+                            <option value="20000">₹20,000+ (Professional)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Skill Level</label>
+                        <select class="form-select form-control-premium" id="skill" name="skill">
+                            <option value="Beginner">Beginner (1st/2nd Year)</option>
+                            <option value="Intermediate" selected>Intermediate (3rd Year)</option>
+                            <option value="Advanced">Advanced (Final Year)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">College Department</label>
+                        <select class="form-select form-control-premium" id="college" name="college">
+                            <option value="Computer Science">Computer Science / IT</option>
+                            <option value="AI & Data Science">AI & Data Science</option>
+                            <option value="Electronics">Electronics / ECE</option>
+                            <option value="Electrical">Electrical / EEE</option>
+                            <option value="Robotics & Mechatronics">Robotics & Mechatronics</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Civil">Civil Engineering</option>
+                            <option value="Aerospace">Aerospace Engineering</option>
+                        </select>
+                    </div>
+                    <div class="col-12 mt-5 text-center">
+                        <button type="submit" class="btn btn-premium btn-lg w-50" id="generateBtn">
+                            <i class="fas fa-rocket me-2"></i>Generate 5 Project Ideas
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="loadingSection" class="text-center my-5 d-none">
+    <div class="loading-spinner"></div>
+    <h3>AI is brainstorming your projects...</h3>
+    <p class="text-muted">Analyzing sensor prices and college requirements.</p>
+</div>
+
+<div id="resultsSection" class="mt-5 d-none">
+    <h2 class="text-center mb-5">Your AI-Generated <span class="gradient-text">Project Ideas</span></h2>
+    <div class="row" id="projectCardsContainer">
+        <!-- Cards will be injected here -->
+    </div>
+</div>
+
+<div id="templatesSection" class="mt-5 pt-5 border-top border-secondary">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold"><i class="fas fa-star me-2 gradient-text"></i>Featured <span
+                class="gradient-text">Templates</span></h2>
+        <p class="text-muted">Hand-picked engineering concepts to get you started.</p>
+    </div>
+    <div class="row g-4">
+        {% for template in templates %}
+        <div class="col-md-4 col-lg-3">
+            <div class="glass-card h-100 d-flex flex-column template-card" data-category="{{ template.category }}">
+                <div class="mb-3">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2">{{
+                        template.category }}</span>
+                    <h5 class="fw-bold">{{ template.name }}</h5>
+                </div>
+                <p class="text-muted small flex-grow-1">{{ template.prompt_suffix }}</p>
+                <div class="mt-auto">
+                    <button class="btn btn-outline-premium btn-sm w-100 try-template-btn"
+                        data-domain="{{ template.category }}" data-name="{{ template.name }}">
+                        Try This <i class="fas fa-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/generator.js') }}"></script>
+{% endblock %}

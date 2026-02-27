@@ -1,0 +1,90 @@
+{% block content %}
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <span class="badge-premium mb-2 d-inline-block">{{ project.domain }} | {{ project.skill_level }}</span>
+        <h1 class="display-5 fw-bold">{{ project.name }}</h1>
+        <p class="lead text-muted">{{ project.description }}</p>
+    </div>
+    <div class="col-lg-4 text-lg-end pt-4">
+        <a href="/download/{{ project.id }}" class="btn btn-premium" id="downloadBtn">
+            <i class="fas fa-file-zipper me-2"></i>Download Code ZIP
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Project Specs -->
+    <div class="col-md-4">
+        <div class="glass-card mb-4">
+            <h5 class="mb-3"><i class="fas fa-list-check me-2 gradient-text"></i>Specifications</h5>
+            <ul class="list-unstyled">
+                <li class="mb-2"><strong>Budget:</strong> ₹{{ project.budget }}</li>
+                <li class="mb-2"><strong>Department:</strong> {{ project.college }}</li>
+                <li class="mb-2"><strong>Sensors:</strong> {{ project.sensors_used }}</li>
+            </ul>
+        </div>
+
+        <div class="glass-card">
+            <h5 class="mb-3"><i class="fas fa-folder-tree me-2 gradient-text"></i>Project Files</h5>
+            <div id="codeGenSection" class="text-center {% if 'app.py' in project.files %}d-none{% endif %}">
+                <p class="small text-muted">Generate full source code and wiring diagrams for this project.</p>
+                <button class="btn btn-outline-info btn-sm w-100" onclick="generateCode({{ project.id }})"
+                    id="genFullCodeBtn">
+                    <i class="fas fa-wand-magic-sparkles me-2"></i>Generate Full Logic
+                </button>
+            </div>
+
+            <div class="list-group list-group-flush bg-transparent" id="fileTree">
+                {% if 'app.py' in project.files %}
+                {% for filename in project.files.keys() %}
+                <button class="list-group-item list-group-item-action bg-transparent text-white border-0 py-2 small"
+                    onclick="viewFile('{{ filename }}')" id="btn-{{ loop.index }}">
+                    <i class="fas fa-file-code me-2 text-info"></i>{{ filename }}
+                </button>
+                {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Viewer -->
+    <div class="col-md-8">
+        <div class="glass-card p-0 overflow-hidden">
+            <div class="bg-dark p-2 border-bottom border-secondary d-flex justify-content-between align-items-center">
+                <span class="small fw-bold text-info px-3" id="currentFilename">Project Details & Cost Breakdown</span>
+                <button class="btn btn-sm btn-outline-light border-0" onclick="copyCode()" title="Copy to clipboard">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <div class="code-viewer-container" style="height: 600px; overflow: auto;">
+                <pre class="m-0"><code id="codeBlock" class="language-markdown"># Project Overview
+
+Title: {{ project.name }}
+Description: {{ project.description }}
+
+## Cost Breakdown
+{% if project.files.cost_breakdown is mapping %}
+{% for item, price in project.files.cost_breakdown.items() %}
+- {{ item }}: ₹{{ price }}
+{% endfor %}
+{% endif %}
+
+## Value for Portfolio
+{{ project.files.value_add }}
+
+## Wiring & Hardware
+{{ project.files.wiring }}
+</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let projectFiles = {{ project.files | tojson | safe }};
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/preview.js') }}"></script>
+{% endblock %}
